@@ -1,0 +1,18 @@
+{
+    "files.associations": {
+        "uart_channel.h": "c",
+        "ota_service.h": "c",
+        "stdbool.h": "c",
+        "stm32f4xx_flash.h": "c",
+        "http_service.h": "c",
+        "ota_callback.h": "c",
+        "ota_type.h": "c",
+        "hardware.h": "c",
+        "stm32f10x.h": "c",
+        "stm32f10x_conf.h": "c",
+        "stm32f10x_gpio.h": "c",
+        "stm32f10x_rcc.h": "c"
+    },
+    "C_Cpp.intelliSenseEngine": "default",
+    "C_Cpp.errorSquiggles": "enabled"
+}

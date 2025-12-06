@@ -1,0 +1,5 @@
+uart.c:3:6:uart_init	24	static
+uart.c:34:6:DebugUart_Init	24	static
+uart.c:52:6:ESP_UartInit	24	static
+uart.c:70:6:uart_debug_sendbyte	16	static
+uart.c:80:6:uart_debug_send_str	16	static
