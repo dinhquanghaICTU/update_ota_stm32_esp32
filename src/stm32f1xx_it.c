@@ -29,6 +29,8 @@
 
 /* Includes ------------------------------------------------------------------*/
 #include "stm32f1xx_it.h"
+#include "../user/driver/uart/uart.h"
+#include "../user/third_party/ringbuff.h"
 
 /** @addtogroup IO_Toggle
   * @{
@@ -151,13 +153,37 @@ void PendSV_Handler(void)
 /******************************************************************************/
 
 /**
-  * @brief  This function handles PPP interrupt request.
+  * @brief  This function handles USART1 interrupt request (Debug UART).
   * @param  None
   * @retval None
   */
-/*void PPP_IRQHandler(void)
+void USART1_IRQHandler(void)
 {
-}*/
+    if(USART_GetITStatus(USART1, USART_IT_RXNE) != RESET) {
+        /* Read received data */
+        uint8_t data = USART_ReceiveData(USART1);
+        /* Data can be processed here if needed */
+        USART_ClearITPendingBit(USART1, USART_IT_RXNE);
+    }
+}
+
+/**
+  * @brief  This function handles USART2 interrupt request (ESP UART).
+  * @param  None
+  * @retval None
+  */
+void USART2_IRQHandler(void)
+{
+    extern ringbuff_t esp_rx_buffer;
+    
+    if(USART_GetITStatus(USART2, USART_IT_RXNE) != RESET) {
+        /* Read received data from ESP */
+        uint8_t data = USART_ReceiveData(USART2);
+        /* Store data to ring buffer */
+        ringbuff_write(&esp_rx_buffer, &data, 1);
+        USART_ClearITPendingBit(USART2, USART_IT_RXNE);
+    }
+}
 
 /**
   * @}

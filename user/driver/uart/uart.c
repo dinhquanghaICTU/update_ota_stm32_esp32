@@ -1,9 +1,13 @@
 #include "uart.h"
+#include "ringbuff.h"
+
+ringbuff_t esp_rx_buffer;
+static uint8_t esp_rx_buffer_data[512];
 
 void uart_init(void){
     
     RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOA, ENABLE);
-    //config gpio pa9-tx ; pa10-rx config for debug
+    /*config gpio pa9-tx ; pa10-rx config for debug*/
     GPIO_InitTypeDef gpio_tx_debug;
     gpio_tx_debug.GPIO_Pin=GPIO_Pin_9 ;
     gpio_tx_debug.GPIO_Mode = GPIO_Mode_AF_PP;
@@ -16,7 +20,7 @@ void uart_init(void){
     gpio_rx_debug.GPIO_Speed = GPIO_Speed_50MHz;
     GPIO_Init(GPIOA, &gpio_rx_debug);
 
-    // config gpio pa2-tx ; pa3_rx config for uart esp 32
+    /*config gpio pa2-tx ; pa3_rx config for uart esp 32*/ 
     GPIO_InitTypeDef gpio_tx_esp;
     gpio_tx_esp.GPIO_Pin = GPIO_Pin_2;
     gpio_tx_esp.GPIO_Mode= GPIO_Mode_AF_PP;
@@ -61,6 +65,9 @@ void ESP_UartInit(void){
     USART_Init(UART_ESP, &uart_esp);
     USART_Cmd(UART_ESP, ENABLE);
     USART_ITConfig(UART_ESP,USART_IT_RXNE, ENABLE);
+    
+    /* Initialize ring buffer for ESP UART */
+    ringbuff_init(&esp_rx_buffer, esp_rx_buffer_data, 512);
 }
 
 /*
@@ -85,5 +92,24 @@ void uart_debug_send_str(const char *str){
         uart_debug_sendbyte(*str);
         str++;
     }
+}
+
+/*
+    Get data from ESP UART ring buffer
+    Returns: number of bytes read
+*/
+uint16_t ESP_Uart_GetData(uint8_t *buf, uint16_t max_len) {
+    if(buf == NULL || max_len == 0) {
+        return 0;
+    }
+    return ringbuff_read(&esp_rx_buffer, buf, max_len);
+}
+
+/*
+    Check if ESP UART has data available
+    Returns: number of bytes available in buffer
+*/
+uint16_t ESP_Uart_Available(void) {
+    return ringbuff_get_full(&esp_rx_buffer);
 }
 
