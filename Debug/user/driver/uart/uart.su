@@ -5,3 +5,5 @@ uart.c:77:6:uart_debug_sendbyte	16	static
 uart.c:87:6:uart_debug_send_str	16	static
 uart.c:101:10:ESP_Uart_GetData	16	static
 uart.c:112:10:ESP_Uart_Available	8	static
+uart.c:119:6:ESP_Uart_SendByte	16	static
+uart.c:128:6:ESP_Uart_SendStr	16	static

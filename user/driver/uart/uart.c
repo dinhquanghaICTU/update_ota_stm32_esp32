@@ -113,3 +113,25 @@ uint16_t ESP_Uart_Available(void) {
     return ringbuff_get_full(&esp_rx_buffer);
 }
 
+/*
+    ESP UART send byte
+*/
+void ESP_Uart_SendByte(uint8_t data){
+    while (USART_GetFlagStatus(UART_ESP, USART_FLAG_TXE) == RESET);
+    USART_SendData(UART_ESP, data);
+    while (USART_GetFlagStatus(UART_ESP, USART_FLAG_TC) == RESET);
+}
+
+/*
+    ESP UART send string
+*/
+void ESP_Uart_SendStr(const char *str){
+    if(str == NULL)
+        return;
+
+    while (*str != '\0'){
+        ESP_Uart_SendByte(*str);
+        str++;
+    }
+}
+

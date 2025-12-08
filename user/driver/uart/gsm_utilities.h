@@ -68,4 +68,8 @@ uint8_t line_queue_get_count(line_queue_t *queue);
 
 line_queue_t* uart_get_line_queue(USART_TypeDef *uart);
 
+
+uint8_t uart_check_urc(const char *line);
+void uart_process_urc(const char *line);
+
 #endif // __GSM_UTILITIES_H__

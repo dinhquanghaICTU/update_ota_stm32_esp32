@@ -22,6 +22,7 @@ void HW_NviConfig(void);
 void delay_init(void);
 void Delay_ms(uint32_t ms);
 void SysTick_Handler(void);
+uint32_t GetTick_ms(void);
 
 
 #endif /* __HARDWARE_H__ */

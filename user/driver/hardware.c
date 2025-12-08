@@ -1,6 +1,7 @@
 #include "hardware.h"
 
 uint32_t time_delay;
+static uint32_t system_tick = 0;
 
 /*
     config nvic for uart debug and esp
@@ -48,4 +49,9 @@ void SysTick_Handler(void) {
     if(time_delay != 0) {
         time_delay--;
     }
+    system_tick++;
+}
+
+uint32_t GetTick_ms(void) {
+    return system_tick;
 }

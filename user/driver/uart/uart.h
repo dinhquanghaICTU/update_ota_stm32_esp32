@@ -15,4 +15,8 @@ void uart_debug_send_str(const char *str);
 uint16_t ESP_Uart_GetData(uint8_t *buf, uint16_t max_len);
 uint16_t ESP_Uart_Available(void);
 
+/* ESP UART send functions */
+void ESP_Uart_SendByte(uint8_t data);
+void ESP_Uart_SendStr(const char *str);
+
 #endif //__UART_H__
