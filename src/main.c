@@ -6,11 +6,12 @@
 #include "uart.h"
 #include "gsm_utilities.h"
 #include "gsm_data_layer.h"
+#include "gsm_ota.h"
 
 int main(void)
 {  
   line_queue_t *esp_queue;
-  
+  gsm_data_layer_t gsm_context;
   uart_init();
   DebugUart_Init();
   ESP_UartInit();
@@ -23,18 +24,20 @@ int main(void)
     line_queue_init(esp_queue);
   }
 
-  // Khởi tạo state machine
+  
   gsm_data_layer_init(&gsm_context);
+  gsm_ota_init(&gsm_ota_context);
 
   uart_debug_send_str("System started\r\n");
 
   while (1)
   {
-    // Xử lý UART - đọc dữ liệu vào queue
     uart_line_process(UART_ESP);
-    
-    // Xử lý state machine - gửi lệnh và chờ phản hồi
+  
+
     gsm_change_state(&gsm_context);
+    
+    gsm_ota_process(&gsm_ota_context);
     
     Delay_ms(10);  
   }

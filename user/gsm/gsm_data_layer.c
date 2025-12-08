@@ -17,6 +17,44 @@ at_cmd_t commands = {
     .cmd_check_network = "AT+CHECK_CONNECT_WF\r\n",
 };
 
+/*
+    init data layer
+*/
+void gsm_data_layer_init(gsm_data_layer_t *ctx){
+    if(ctx == NULL) return;
+    
+    ctx->retry = 0;
+    ctx->start_time = 0;
+    ctx->step = 0;
+    ctx->timeout = TIME_OUT;  
+}
+
+/*
+    Process data layer 
+*/
+void gsm_data_layer_process(gsm_data_layer_t *ctx){
+    if(ctx == NULL) return;
+    
+    
+    gsm_change_state(ctx);
+}
+
+uint8_t gsm_data_layer_check_response(const char *line, const char *expected){
+    if(line == NULL || expected == NULL) {
+        return 0;
+    }
+    
+    // Tìm expected trong line
+    if(strstr(line, expected) != NULL) {
+        return 1;
+    }
+    
+    return 0;
+}
+/*
+    handle error and retry 
+*/
+
 void handle_error(gsm_data_layer_t *state) {
     state->retry++;
     if(state->retry >= 3) {
@@ -27,7 +65,9 @@ void handle_error(gsm_data_layer_t *state) {
     }
 }
 
-
+/*
+    check time_out
+*/
 uint8_t check_timeout(gsm_data_layer_t *state) {
     uint32_t elapsed = GetTick_ms() - state->start_time;
     if(elapsed > state->timeout) {
@@ -36,6 +76,9 @@ uint8_t check_timeout(gsm_data_layer_t *state) {
     return 0;  
 }
 
+/*
+    change state
+*/
 void gsm_change_state(gsm_data_layer_t *state) {  
     char line[256];
     line_queue_t *esp_queue;
@@ -94,23 +137,20 @@ void gsm_change_state(gsm_data_layer_t *state) {
         case 3:  
             ESP_Uart_SendStr(commands.cmd_check_network);
             uart_debug_send_str("Send: CHECK_NETWORK\r\n");
-            
-            
             state->start_time = current_time;
             state->step = 4; 
             break;
             
         case 4:  
-            
             if(check_timeout(state)) {
-                uart_debug_send_str("Network check timeout!\r\n");
+                uart_debug_send_str("Network check timeout\r\n");
                 handle_error(state);
                 break;
             }
             if(!line_queue_is_empty(esp_queue)) {
                 if(line_queue_pop(esp_queue, line)) {
-                    if(strstr(line, "OK") != NULL) {
-                        uart_debug_send_str("Network OK!\r\n");
+                    if(strstr(line, "NETWORK_OK") != NULL) {
+                        uart_debug_send_str("Network OK\r\n");
                         state->step = 0; 
                     }
                     else if(strstr(line, "ERROR") != NULL) {

@@ -1,6 +1,7 @@
 #include "gsm_utilities.h"
 #include "ringbuff.h"
 #include "uart.h"
+#include "gsm_ota.h"
 #include <string.h>
 
 ringbuff_t esp_rx_buffer;
@@ -83,58 +84,58 @@ uint8_t line_queue_pop(line_queue_t *queue, char *line) {
 }
 
 
-uint8_t uart_parser_line(USART_TypeDef *uart, line_queue_t *line_queue) {
-    ringbuff_t *rx_buffer;
-    uint8_t byte;
+// uint8_t uart_parser_line(USART_TypeDef *uart, line_queue_t *line_queue) {
+//     ringbuff_t *rx_buffer;
+//     uint8_t byte;
     
-    if(uart == UART_ESP) {
-        rx_buffer = &esp_rx_buffer;
-    } else {
-        return 0; 
-    }
+//     if(uart == UART_ESP) {
+//         rx_buffer = &esp_rx_buffer;
+//     } else {
+//         return 0; 
+//     }
     
-    if(line_queue == NULL) return 0;
+//     if(line_queue == NULL) return 0;
     
     
-    while(ringbuff_read(rx_buffer, &byte, 1) > 0) {
+//     while(ringbuff_read(rx_buffer, &byte, 1) > 0) {
         
-        if(byte == '\n' || byte == '\r') {
+//         if(byte == '\n' || byte == '\r') {
         
-            if(byte == '\r') {
-                uint8_t next_byte;
-                if(ringbuff_peek(rx_buffer, 0, &next_byte, 1) > 0) {
-                    if(next_byte == '\n') {
-                        ringbuff_read(rx_buffer, &next_byte, 1);  
-                    }
-                }
-            }
+//             if(byte == '\r') {
+//                 uint8_t next_byte;
+//                 if(ringbuff_peek(rx_buffer, 0, &next_byte, 1) > 0) {
+//                     if(next_byte == '\n') {
+//                         ringbuff_read(rx_buffer, &next_byte, 1);  
+//                     }
+//                 }
+//             }
             
         
-            if(line_index > 0) {
-                line_buffer[line_index] = '\0';  
+//             if(line_index > 0) {
+//                 line_buffer[line_index] = '\0';  
                 
                 
-                if(line_queue_push(line_queue, line_buffer)) {
-                    line_index = 0;  
-                    return 1;  
-                }
-            }
+//                 if(line_queue_push(line_queue, line_buffer)) {
+//                     line_index = 0;  
+//                     return 1;  
+//                 }
+//             }
             
-            line_index = 0;  
-            continue;
-        }
+//             line_index = 0;  
+//             continue;
+//         }
         
 
-        if(line_index < (LINE_MAX_LENGTH - 1)) {
-            line_buffer[line_index++] = byte;
-        } else {
+//         if(line_index < (LINE_MAX_LENGTH - 1)) {
+//             line_buffer[line_index++] = byte;
+//         } else {
             
-            line_index = 0;
-        }
-    }
+//             line_index = 0;
+//         }
+//     }
     
-    return 0;  
-}
+//     return 0;  
+// }
 
 
 void uart_line_process(USART_TypeDef *uart) {
